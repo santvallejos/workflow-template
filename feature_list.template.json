@@ -1,0 +1,25 @@
+{
+  "project": "<nombre-del-proyecto>",
+  "description": "<una línea describiendo qué hace el proyecto>",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_approved_spec_to_implement": true,
+    "require_verification_evidence_to_close": true,
+    "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "<nombre_corto_en_snake_case>",
+      "title": "<título legible>",
+      "description": "<qué hace esta feature>",
+      "acceptance": [
+        "<criterio de aceptación 1>",
+        "<criterio de aceptación 2>"
+      ],
+      "sdd": true,
+      "status": "pending"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Convenciones de código (plantilla)
+
+> Homogeneidad extrema. La IA predice mejor cuando el repositorio se parece
+> a sí mismo en todas partes. Rellena con las convenciones reales de tu
+> stack.
+
+## Estilo
+
+- **Lenguaje / versión:** `<p.ej. TypeScript 5, Python 3.11, Go 1.22>`
+- **Formato:** `<linter/formatter y regla de línea máxima>`
+- **Imports:** `<orden y agrupación>`
+- **Strings:** `<comillas, interpolación>`
+
+## Nombres
+
+| Tipo                    | Convención        | Ejemplo               |
+|--------------------------|--------------------|------------------------|
+| Módulos / archivos       | `<convención>`     | `<ejemplo>`            |
+| Clases / tipos           | `<convención>`     | `<ejemplo>`            |
+| Funciones / variables    | `<convención>`     | `<ejemplo>`            |
+| Constantes               | `<convención>`     | `<ejemplo>`            |
+| Privados                 | `<convención>`     | `<ejemplo>`            |
+
+## Estructura de archivo
+
+```
+<plantilla de cabecera de archivo de tu proyecto, si aplica>
+```
+
+## Verificación
+
+- `<cómo se verifica una función/módulo en tu proyecto: test automatizado,
+  comando manual, ambos>`
+- `<dónde vive esa verificación, si tiene una carpeta o convención propia>`
+
+## Manejo de errores
+
+`<convención de excepciones/errores de dominio de tu proyecto>`
+
+## Comentarios
+
+Por defecto **no** se escriben. Solo se permiten cuando explican un *por qué*
+no obvio (workaround documentado, invariante sutil). Los nombres deben
+hacer el resto.

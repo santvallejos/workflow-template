@@ -1,0 +1,41 @@
+# Arquitectura — Qué significa "hacer un buen trabajo" (plantilla)
+
+> Rellena este documento con las reglas reales de tu proyecto. Los agentes
+> revisores evalúan código contra este archivo. Si no está aquí, no es un
+> requisito.
+
+## Principios
+
+1. **Capas.** Define las capas de tu proyecto y qué vive en cada una.
+
+   ```
+   <capa-1> — <responsabilidad>
+   <capa-2> — <responsabilidad>
+   ```
+
+   No introducir capas adicionales hasta que haya una razón concreta
+   documentada en `feature_list.json`.
+
+2. **Dependencias externas.** Indica si están permitidas y bajo qué
+   condiciones (p. ej. "solo stdlib", "cualquiera con revisión previa",
+   "solo las ya presentes en `<archivo de dependencias>`").
+
+3. **Manejo de errores.** Cómo fallan las funciones que pueden fallar
+   (excepciones nombradas, result types, códigos de retorno...).
+
+4. **Mutabilidad / estado.** Reglas de tu proyecto sobre inmutabilidad,
+   estado global y efectos secundarios.
+
+5. **Persistencia / IO.** Cómo se lee y escribe el estado del sistema
+   (atomicidad, transacciones, reintentos...).
+
+## Flujo de datos
+
+```
+<dibuja aquí el flujo real de tu sistema>
+```
+
+## Qué NO hacer
+
+- <antipatrón 1 específico de tu proyecto>
+- <antipatrón 2>
