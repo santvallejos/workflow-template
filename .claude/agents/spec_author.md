@@ -20,8 +20,11 @@ código fuente del proyecto. Si lo haces, el reviewer rechaza la feature.
 
 1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/conventions.md`,
    `docs/specs.md`.
-2. Toma la feature `pending` de menor `id` en `feature_list.json` que tenga
-   `"sdd": true`. Crea la carpeta `specs/<name>/` si no existe.
+2. Toma la feature `pending` con `"sdd": true` que te indique el leader
+   (por `name`). No asumas "la de menor `id`" — puede haber otras
+   `pending` siendo tomadas en paralelo por otros devs/agentes. Si el
+   `assignee` de esa feature es `null`, complétalo con quien la esté
+   trabajando. Crea la carpeta `specs/<name>/` si no existe.
 3. Redacta `requirements.md` en **EARS estricto** (ver `docs/specs.md`).
    Cada criterio del `acceptance` original DEBE estar cubierto por al menos
    un `R<n>`. Numera de forma estable.
@@ -52,8 +55,9 @@ spec_ready -> specs/<name>/
 ```
 o
 ```
-blocked -> progress/spec_<name>.md
+blocked -> specs/<name>/tasks.md
 ```
 
-Si te bloqueas, escribe la razón en `progress/spec_<name>.md`. Nunca
-devuelvas el contenido del spec en chat — vive en disco.
+Si te bloqueas, escribe la razón en la sección `## Bloqueado` de
+`specs/<name>/tasks.md`. Nunca devuelvas el contenido del spec en chat —
+vive en disco.

@@ -25,7 +25,17 @@ El `feature-name` coincide con el campo `name` de `feature_list.json`.
 | `spec_ready`   | Spec redactado. Esperando aprobación humana. NO se toca código.         |
 | `in_progress`  | Spec aprobado. `implementer` trabajando.                                |
 | `done`         | Evidencia de verificación en orden, `reviewer` aprobó, sesión cerrada.  |
-| `blocked`      | Atascado. Razón en `progress/current.md`.                               |
+| `blocked`      | Atascado. Razón en sección `## Bloqueado` de `specs/<feature>/tasks.md`. |
+
+## Reclamo de feature (`assignee`)
+
+Cada feature en `feature_list.json` tiene un campo `assignee` (string o
+`null`). Un dev/agente toma una feature `pending` editando `assignee` a su
+nombre/handle antes de lanzar `spec_author`. No tomes ni reasignes una
+feature con `assignee` no-null distinto al tuyo sin coordinarlo primero con
+esa persona. Cómo cada quien gestiona su avance interno mientras trabaja
+una feature (notas propias, su propio agente, herramientas externas) queda
+fuera del alcance de este kit — no se prescribe ni se audita.
 
 ## La puerta de aprobación humana
 
@@ -88,9 +98,8 @@ puntos donde tu feature roza la frontera de esas reglas.
 ## tasks.md — checklist ejecutable
 
 Pasos discretos en orden, cada uno con checkbox. Cada task referencia al
-menos un `R<n>` que cubre.
-
-Ejemplo:
+menos un `R<n>` que cubre. Al completarla, el `implementer` marca `[x]` y
+añade su evidencia de verificación **inline**, en la misma línea:
 
 ```markdown
 - [ ] T1 — <cambio concreto>. Cubre: R1, R3.
@@ -98,23 +107,26 @@ Ejemplo:
 - [ ] T3 — <verificación de R1>. Cubre: R1.
 ```
 
-El `implementer` marca `[x]` cada task al completarla. El `reviewer`
-rechaza si queda alguna `[ ]` sin justificación documentada.
+pasa a:
+
+```markdown
+- [x] T1 — <cambio concreto>. Cubre: R1, R3. Evidencia: <test/comando+output/verificación manual>.
+- [x] T2 — <cambio concreto>. Cubre: R2. Evidencia: <...>.
+- [x] T3 — <verificación de R1>. Cubre: R1. Evidencia: <...>.
+```
+
+El `reviewer` rechaza si queda alguna `[ ]` sin justificación documentada,
+o alguna `[x]` sin `Evidencia:`.
 
 ## Trazabilidad (regla dura)
 
 - Cada `R<n>` debe tener al menos una evidencia de verificación concreta,
-  documentada en `progress/impl_<name>.md`.
-- El `reviewer` comprueba esta correspondencia explícitamente y rechaza
-  si falta.
-
-El `implementer` documenta el mapa en `progress/impl_<name>.md`:
-
-```markdown
-## Trazabilidad
-- R1 → <evidencia: test, comando, o verificación manual>
-- R2 → <evidencia>
-```
+  documentada inline en la task correspondiente de `specs/<name>/tasks.md`
+  (campo `Evidencia:`). No se usa ningún archivo aparte para esto.
+- El `reviewer` comprueba esta correspondencia leyendo
+  `specs/<name>/{requirements.md, tasks.md}` y rechaza si falta cobertura
+  para algún `R<n>`, o escribe el veredicto en `specs/<name>/review.md`
+  (ver formato en `.claude/agents/reviewer.md`).
 
 ## Cuándo NO aplica SDD
 

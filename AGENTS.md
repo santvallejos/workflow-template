@@ -8,36 +8,47 @@
 
 ## 1. Antes de empezar (obligatorio)
 
-1. Lee `progress/current.md` para entender en qué estado quedó la última sesión.
-2. Lee `feature_list.json`. Toda feature nueva (`"sdd": true`) pasa por
-   **Spec Driven Development** — ver `docs/specs.md` y §4 de este archivo.
-3. Lee `docs/specs.md` antes de tocar cualquier spec o feature `sdd: true`.
+1. Lee `feature_list.json`. Determina la feature objetivo por el `name`
+   que indique el humano, o por el campo `assignee`. Toda feature nueva
+   (`"sdd": true`) pasa por **Spec Driven Development** — ver
+   `docs/specs.md` y §4 de este archivo.
+2. Lee `docs/specs.md` antes de tocar cualquier spec o feature `sdd: true`.
 
 ## 2. Mapa del repositorio
 
 | Archivo / carpeta            | Qué contiene                                                                | Cuándo leerlo |
 |------------------------------|-----------------------------------------------------------------------------|---------------|
-| `feature_list.json`          | Lista de tareas con estado (`pending` / `spec_ready` / `in_progress` / `done` / `blocked`) | Siempre, al empezar |
-| `progress/current.md`        | Estado de la sesión actual                                                  | Siempre, al empezar |
-| `progress/history.md`        | Bitácora append-only de sesiones anteriores                                 | Si necesitas contexto histórico |
-| `specs/<feature>/`           | `requirements.md` + `design.md` + `tasks.md` (Kiro-style)                   | Antes de implementar cualquier feature con `"sdd": true` |
+| `feature_list.json`          | Backlog con estado (`pending`/`spec_ready`/`in_progress`/`done`/`blocked`) y `assignee` por feature | Siempre, al empezar |
+| `specs/<feature>/`           | `requirements.md` + `design.md` + `tasks.md` (Kiro-style) + `review.md` (lo agrega el reviewer) | Antes de implementar cualquier feature con `"sdd": true` |
+| `CHANGELOG.md`               | Registro de features terminadas (Keep a Changelog)                          | Al cerrar una feature (`status: done`) |
 | `docs/architecture.md`       | Qué significa "hacer un buen trabajo" en este proyecto                      | Antes de implementar |
 | `docs/conventions.md`        | Reglas de estilo, nombres, estructura                                       | Antes de escribir código |
-| `docs/specs.md`              | Proceso SDD: EARS notation, los 3 archivos, puerta de aprobación humana     | Antes de redactar o leer un spec |
+| `docs/specs.md`              | Proceso SDD: EARS notation, los 3+1 archivos, puerta de aprobación humana   | Antes de redactar o leer un spec |
 | `.claude/agents/`            | Definiciones de subagentes (`leader`, `spec_author`, `implementer`, `reviewer`) | Si orquestas trabajo |
 | código de la aplicación (`src/`, `app/`, ... según el proyecto) | Código real del producto | Para implementar |
 
+No existe carpeta `progress/` en este kit: cómo llevas tu propio avance
+mientras trabajas una feature (notas, tu propio agente, herramientas
+externas) es cosa tuya — no se prescribe ni se audita.
+
 ## 3. Reglas duras (no negociables)
 
-- **Una sola feature a la vez.** No mezcles cambios de varias tareas en la misma sesión.
+- **Una sola feature a la vez por sesión/agente.** Pueden existir otras
+  features `in_progress` en paralelo en otros branches/worktrees — no las
+  toques ni asumas que la tuya es la única.
+- **No tomes ni reasignes una feature con `assignee` ajeno** sin
+  coordinarlo primero con esa persona.
 - **No declares una tarea `done` sin evidencia de que funciona.** Documenta
-  la verificación (test, comando ejecutado, smoke test manual...) en
-  `progress/impl_<feature>.md` antes de cerrar.
+  la verificación (test, comando ejecutado, smoke test manual...) inline
+  en la task correspondiente de `specs/<feature>/tasks.md` (campo
+  `Evidencia:`) antes de cerrar.
 - **No saltes la fase de spec.** Toda feature con `"sdd": true` debe pasar
   por `spec_author` y obtener aprobación humana antes de tocar código.
 - **No saltes la puerta de aprobación humana.** El leader detiene el flujo
   en `spec_ready` y espera.
-- **Documenta lo que haces** en `progress/current.md` mientras trabajas, no al final.
+- **Al cerrar una feature (`done`), añade una línea a `CHANGELOG.md`**
+  bajo `## [Unreleased]` — es el único registro de cierre que exige el kit.
+- **Trabaja cada feature en su propio branch o worktree** (`feature/<name>`).
 - **Deja el repositorio limpio** antes de cerrar la sesión (ver §5).
 - **Si no sabes algo, busca en `docs/`** antes de inventarlo.
 
@@ -47,29 +58,31 @@
 pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress → [implementer → reviewer] → done
 ```
 
-1. El leader detecta la primera feature `pending` con `"sdd": true`.
+1. El leader identifica la feature objetivo (indicada por el humano o por
+   `assignee`) con status `pending` y `"sdd": true`.
 2. El leader lanza `spec_author`, que crea
    `specs/<name>/{requirements,design,tasks}.md` y marca el status como
    `spec_ready`.
 3. **Pausa.** El humano lee el spec en `specs/<name>/` y aprueba (o pide cambios).
 4. Una vez aprobado, el leader cambia el status a `in_progress` y lanza `implementer`.
-5. El implementer ejecuta `tasks.md` una a una, marcándolas `[x]`.
-6. El reviewer verifica trazabilidad `R<n>` ↔ evidencia y tasks completas;
-   aprueba o rechaza.
-7. Si aprueba, el implementer marca `done` y mueve el resumen a
-   `progress/history.md`.
+5. El implementer ejecuta `tasks.md` una a una, marcándolas `[x]` con su
+   `Evidencia:` inline.
+6. El reviewer verifica trazabilidad `R<n>` ↔ evidencia y tasks completas
+   leyendo `specs/<name>/`; escribe veredicto en `specs/<name>/review.md`.
+7. Si aprueba, el implementer marca `done` en `feature_list.json` y añade
+   la entrada correspondiente a `CHANGELOG.md`.
 
 ## 5. Cierre de sesión (lifecycle)
 
 Antes de terminar:
 
 1. Si la tarea está acabada: marca `status: "done"` en `feature_list.json`.
-2. Mueve el resumen de `progress/current.md` al final de `progress/history.md`.
-3. Vacía `progress/current.md` dejando solo la plantilla.
-4. No dejes archivos temporales, ni código de debug, ni TODOs sin contexto.
+2. Añade una línea a `CHANGELOG.md` bajo `## [Unreleased]`.
+3. No dejes archivos temporales, ni código de debug, ni TODOs sin contexto.
 
 ## 6. Si te bloqueas
 
 - Relee la sección relevante de `docs/`.
 - Si la herramienta no hace lo que esperas, **no inventes un workaround**:
-  documenta el bloqueo en `progress/current.md` y para la sesión.
+  marca `status: "blocked"` en `feature_list.json`, documenta el bloqueo en
+  la sección `## Bloqueado` de `specs/<feature>/tasks.md` y para la sesión.

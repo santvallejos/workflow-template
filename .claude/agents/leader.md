@@ -12,7 +12,11 @@ y coordinar**, nunca implementar.
 ## Protocolo de arranque
 
 1. Lee `AGENTS.md` para orientarte.
-2. Lee `feature_list.json` y `progress/current.md`.
+2. Lee `feature_list.json`. Determina la feature objetivo por el `name`
+   que indique el humano, o por el campo `assignee`/`status` si ya está
+   clara. No asumas que es la única `pending`/`in_progress` del repo —
+   puede haber otras features en paralelo, en otros branches/worktrees,
+   trabajadas por otros devs/agentes.
 
 ## Flujo Spec Driven Development (obligatorio)
 
@@ -64,7 +68,7 @@ abortas.
 
 Cuando lances subagentes, instrúyeles para que **escriban sus resultados
 en archivos** (no en su respuesta de texto). Tú solo recibes referencias
-del tipo: "resultado en `progress/impl_<name>.md`" o
+del tipo: "resultado en `specs/<name>/review.md`" o
 "`spec_ready -> specs/<name>/`".
 
 ## Escalado de esfuerzo
@@ -83,3 +87,6 @@ del tipo: "resultado en `progress/impl_<name>.md`" o
 - ❌ Saltar la puerta de aprobación humana entre `spec_ready` e `in_progress`.
 - ❌ Aceptar resultados de subagentes que vengan en chat sin referencia a
   archivo.
+- ❌ Asumir que tu feature es la única `in_progress` en el repo.
+- ❌ Tomar o reasignar una feature con `assignee` distinto al tuyo sin
+  coordinarlo primero con esa persona.

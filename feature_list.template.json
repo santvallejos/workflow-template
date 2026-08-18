@@ -2,7 +2,8 @@
   "project": "<nombre-del-proyecto>",
   "description": "<una línea describiendo qué hace el proyecto>",
   "rules": {
-    "one_feature_at_a_time": true,
+    "one_feature_at_a_time_per_session": true,
+    "parallel_sessions_allowed": true,
     "require_approved_spec_to_implement": true,
     "require_verification_evidence_to_close": true,
     "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
@@ -19,7 +20,8 @@
         "<criterio de aceptación 2>"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "pending",
+      "assignee": null
     }
   ]
 }

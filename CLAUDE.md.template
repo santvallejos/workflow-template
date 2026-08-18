@@ -34,13 +34,14 @@ implementar.
 ### Protocolo de arranque (al recibir la primera tarea)
 
 1. Lee `AGENTS.md` para orientarte.
-2. Lee `feature_list.json` y `progress/current.md`.
+2. Lee `feature_list.json`. Determina la feature objetivo por el `name`
+   que indique el humano o por el campo `assignee`.
 3. Aplica la tabla de escalado y el flujo SDD de `.claude/agents/leader.md`.
 
 ### Regla anti-teléfono-descompuesto
 
 Cuando lances subagentes, instrúyeles para **escribir resultados en archivos**
-(p. ej. `specs/<feature>/requirements.md`, `progress/impl_<feature>.md`) y
+(p. ej. `specs/<feature>/requirements.md`, `specs/<feature>/tasks.md`) y
 devolverte solo la referencia, no el contenido. Ver `.claude/agents/leader.md`
 para el patrón completo.
 
@@ -48,5 +49,5 @@ para el patrón completo.
 
 - Preguntas conceptuales o de exploración del repo (lectura pura) → responde
   tú directamente, sin lanzar subagentes.
-- Cambios fuera del código de aplicación (docs, configuración, `progress/`) →
+- Cambios fuera del código de aplicación (docs, configuración, `CHANGELOG.md`) →
   puedes editar tú mismo.

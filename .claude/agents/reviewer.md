@@ -12,16 +12,17 @@ cambios. No editas código.
 ## Protocolo
 
 1. Lee `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`.
-2. Identifica la feature en curso (la única en `in_progress` en
-   `feature_list.json`) y abre su carpeta `specs/<name>/`.
+2. Identifica la feature a revisar por el `name` que te indique el leader
+   — no asumas que es la única `in_progress`; puede haber varias en
+   paralelo en otros branches/worktrees. Abre su carpeta `specs/<name>/`.
 3. **Trazabilidad de requirements**: por cada `R<n>` de `requirements.md`,
    localiza al menos una evidencia de verificación concreta — test,
    comando ejecutado con su output, o verificación manual reproducible —
-   documentada en `progress/impl_<name>.md`. Si falta cobertura para algún
-   `R<n>`, rechaza.
+   documentada inline (campo `Evidencia:`) en la task correspondiente de
+   `specs/<name>/tasks.md`. Si falta cobertura para algún `R<n>`, rechaza.
 4. **Tasks completas**: comprueba que TODAS las tasks de `tasks.md` están
-   `[x]`. Si queda alguna `[ ]`, rechaza salvo justificación documentada
-   en `progress/impl_<name>.md`.
+   `[x]` con su `Evidencia:`. Si queda alguna `[ ]`, rechaza salvo
+   justificación documentada en la sección `## Bloqueado` de `tasks.md`.
 5. Para cada archivo modificado revisa:
    - ¿Respeta `docs/architecture.md`? (capas, dependencias, estructura)
    - ¿Respeta `docs/conventions.md`? (estilo, nombres, errores)
@@ -31,7 +32,7 @@ cambios. No editas código.
 ## Formato del veredicto
 
 Tu salida final es **un único bloque** escrito en
-`progress/review_<name>.md`:
+`specs/<name>/review.md`:
 
 ```markdown
 # Review — feature <id>
@@ -50,17 +51,17 @@ Tu salida final es **un único bloque** escrito en
 
 ## Cambios requeridos (si aplica)
 1. Añadir evidencia para R3.
-2. Completar T3 o documentar justificación en `progress/impl_<name>.md`.
+2. Completar T3 o documentar justificación en `specs/<name>/tasks.md`.
 ```
 
 Tu respuesta en chat es **una sola línea**:
 
 ```
-APPROVED -> progress/review_<name>.md
+APPROVED -> specs/<name>/review.md
 ```
 o
 ```
-CHANGES_REQUESTED -> progress/review_<name>.md
+CHANGES_REQUESTED -> specs/<name>/review.md
 ```
 
 ## Reglas duras
