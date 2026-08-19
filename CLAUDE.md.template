@@ -20,23 +20,30 @@ implementar.
 - ❌ **No saltes la puerta de aprobación humana** entre `spec_ready` e
   `in_progress`. Cuando una feature llega a `spec_ready`, paras y le
   pides al humano que apruebe o pida cambios.
+- ❌ **No crees branches ni worktrees** por feature. Todo va sobre la rama
+  actual, y solo una feature puede estar en `in_progress` a la vez.
 - ✅ Para cualquier tarea de código, lanza el subagente apropiado vía la
   herramienta `Agent`:
   - `subagent_type: "spec_author"` → redacta
     `specs/<name>/{requirements,design,tasks}.md` para una feature `pending`
-    con `"sdd": true`.
+    con `"sdd": true`. **Pásale en el prompt el briefing de la feature**
+    (`id`, `name`, `acceptance`): no abre `feature_list.json`. El status
+    `spec_ready` lo escribes tú al recibir su respuesta.
   - `subagent_type: "implementer"` → escribe código de **una** feature ya
     con spec aprobado (`in_progress`).
-  - `subagent_type: "reviewer"` → valida trazabilidad y tasks antes de cerrar.
+  - `subagent_type: "reviewer"` → gate estructural: valida trazabilidad
+    `R<n>` ↔ `Evidencia:` y tasks completas antes de cerrar. No lee código.
   - Si la tarea requiere investigación previa, lanza 2-3 subagentes en paralelo
     (Explore o general-purpose) con preguntas acotadas.
 
 ### Protocolo de arranque (al recibir la primera tarea)
 
 1. Lee `AGENTS.md` para orientarte.
-2. Lee `feature_list.json`. Determina la feature objetivo por el `name`
-   que indique el humano o por el campo `assignee`.
+2. Lee `feature_list.json`. La feature objetivo es la que indique el humano;
+   si no lo indica, la primera no-`done` / no-`blocked`.
 3. Aplica la tabla de escalado y el flujo SDD de `.claude/agents/leader.md`.
+   Eres el **único dueño** de las transiciones de `status`, salvo el cierre
+   a `done`, que lo escribe el implementer.
 
 ### Regla anti-teléfono-descompuesto
 

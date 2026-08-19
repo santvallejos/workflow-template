@@ -22,32 +22,45 @@ El `feature-name` coincide con el campo `name` de `feature_list.json`.
 | Estado         | Significado                                                            |
 |----------------|-------------------------------------------------------------------------|
 | `pending`      | Sin spec. El `spec_author` es el primero en actuar.                     |
-| `spec_ready`   | Spec redactado. Esperando aprobación humana. NO se toca código.         |
+| `spec_ready`   | Spec redactado (lo fija el `leader`). Esperando aprobación humana. NO se toca código. |
 | `in_progress`  | Spec aprobado. `implementer` trabajando.                                |
-| `done`         | Evidencia de verificación en orden, `reviewer` aprobó, sesión cerrada.  |
+| `done`         | Evidencia de verificación en orden, `reviewer` aprobó, `implementer` cerró. |
 | `blocked`      | Atascado. Razón en sección `## Bloqueado` de `specs/<feature>/tasks.md`. |
 
-## Reclamo de feature (`assignee`)
+## Trabajo secuencial y `assignee`
 
-Cada feature en `feature_list.json` tiene un campo `assignee` (string o
-`null`). Un dev/agente toma una feature `pending` editando `assignee` a su
-nombre/handle antes de lanzar `spec_author`. No tomes ni reasignes una
-feature con `assignee` no-null distinto al tuyo sin coordinarlo primero con
-esa persona. Cómo cada quien gestiona su avance interno mientras trabaja
-una feature (notas propias, su propio agente, herramientas externas) queda
-fuera del alcance de este kit — no se prescribe ni se audita.
+El flujo es **estrictamente secuencial**: solo puede haber una feature en
+`in_progress` a la vez, y todo ocurre sobre la rama actual — no se crea un
+branch ni un worktree por feature.
+
+El campo `assignee` de cada feature (string o `null`) queda como **registro
+de quién la trabajó**, no como mecanismo de coordinación. Cómo cada quien
+gestiona su avance interno mientras trabaja una feature (notas propias, su
+propio agente, herramientas externas) queda fuera del alcance de este kit
+— no se prescribe ni se audita.
+
+## Quién escribe cada status
+
+| Transición                 | Quién la escribe |
+|----------------------------|------------------|
+| `pending → spec_ready`     | `leader` (al recibir el OK del `spec_author`) |
+| `spec_ready → in_progress` | `leader` (tras la aprobación humana) |
+| `in_progress → done`       | `implementer` (tras el `APPROVED` del reviewer) |
+| `→ blocked`                | `leader` si lo reporta el `spec_author`; `implementer` si se bloquea él |
+
+`spec_author` y `reviewer` nunca abren `feature_list.json`.
 
 ## La puerta de aprobación humana
 
 El flujo automático se detiene **una vez**: cuando el `spec_author` termina
-sus tres archivos, marca la feature como `spec_ready` y para. El humano
-lee `specs/<feature>/` y dice "aprobado" (o pide cambios).
+sus tres archivos, el `leader` marca la feature como `spec_ready` y para.
+El humano lee `specs/<feature>/` y dice "aprobado" (o pide cambios).
 
 Solo entonces el `leader` transiciona `spec_ready → in_progress` y lanza
 el `implementer`.
 
 ```
-pending → [spec_author] → spec_ready → ⏸ HUMANO → in_progress → [implementer → reviewer] → done
+pending → [spec_author] → spec_ready → ⏸ HUMANO APRUEBA → in_progress → [implementer → reviewer] → done
 ```
 
 ## requirements.md — EARS estricto
@@ -123,10 +136,14 @@ o alguna `[x]` sin `Evidencia:`.
 - Cada `R<n>` debe tener al menos una evidencia de verificación concreta,
   documentada inline en la task correspondiente de `specs/<name>/tasks.md`
   (campo `Evidencia:`). No se usa ningún archivo aparte para esto.
-- El `reviewer` comprueba esta correspondencia leyendo
-  `specs/<name>/{requirements.md, tasks.md}` y rechaza si falta cobertura
-  para algún `R<n>`, o escribe el veredicto en `specs/<name>/review.md`
-  (ver formato en `.claude/agents/reviewer.md`).
+- El `reviewer` es un **gate estructural**: comprueba esta correspondencia
+  leyendo únicamente `specs/<name>/{requirements.md, tasks.md}` y escribe
+  el veredicto en `specs/<name>/review.md` (ver formato en
+  `.claude/agents/reviewer.md`). Rechaza si falta cobertura para algún
+  `R<n>` o si queda alguna task `[ ]` sin justificar.
+- El `reviewer` **no lee código de aplicación**. Que el código respete
+  `docs/architecture.md` y `docs/conventions.md` es responsabilidad
+  exclusiva del `implementer`.
 
 ## Cuándo NO aplica SDD
 

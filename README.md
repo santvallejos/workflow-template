@@ -26,8 +26,15 @@ exige "test concreto en `tests/`" para cada `R<n>`; exige **evidencia de
 verificación**, sea lo que sea que eso signifique en tu proyecto (test
 automatizado, comando ejecutado con su output documentado, verificación
 manual reproducible). Y "una feature a la vez" pasa de ser una regla
-forzada por script a ser una disciplina que el `leader` y el `reviewer`
-vigilan a mano.
+forzada por script a ser una disciplina que el `leader` vigila a mano.
+
+Segunda consecuencia, esta vez por diseño: el reviewer es un **gate
+estructural** y no lee código. Valida que cada `R<n>` tenga evidencia y que
+`tasks.md` esté completo — nada más. Que el código respete
+`docs/architecture.md` y `docs/conventions.md` es responsabilidad exclusiva
+del `implementer`, que ya trabaja con ambos archivos delante. Si quieres
+además una revisión de código automática, engánchala tú (hook,
+`/code-review`, CI) — el kit no la incluye.
 
 ## Cómo adoptarlo en un proyecto nuevo
 
@@ -74,21 +81,26 @@ empieza sin spec aprobado. El `leader` nunca salta la pausa humana entre
 `spec_ready` e `in_progress`. El `reviewer` nunca aprueba sin trazabilidad
 `R<n>` ↔ evidencia.
 
-## Trabajo en paralelo (opcional)
+Los cuatro agentes están recortados para gastar poco: el `leader` es el
+único dueño de `feature_list.json` (le pasa al `spec_author` el briefing de
+la feature en el prompt), el `spec_author` solo lee `docs/specs.md` +
+`docs/architecture.md`, y el `reviewer` solo lee los dos archivos de spec
+que necesita para su gate.
 
-Varios devs/agentes pueden trabajar features distintas al mismo tiempo:
+## Modelo de trabajo: secuencial, una sola rama
 
-- Cada feature se toma editando su campo `assignee` en `feature_list.json`.
-  No tomes ni reasignes una feature con `assignee` ajeno sin coordinarlo.
-- Trabaja cada feature en su propio branch o `git worktree`
-  (`feature/<name>`) — así `specs/<name>/` vive enteramente en esa branch
-  y mergea sin fricción, por ser paths distintos a los de cualquier otra
-  feature.
-- La única fricción de merge real queda acotada a dos archivos
-  compartidos: `feature_list.json` (edición quirúrgica del `status`/
-  `assignee` de tu feature, nunca reformatear el JSON completo) y
-  `CHANGELOG.md` (inserción bajo `## [Unreleased]`, conflictos triviales
-  y ocasionales, resolubles a mano).
+El kit es **estrictamente secuencial**:
+
+- **Una sola feature en `in_progress` a la vez** en todo el repositorio. Se
+  termina una antes de arrancar la siguiente. El `leader` lo vigila.
+- **No se crea un branch ni un `git worktree` por feature.** Todo ocurre
+  sobre la rama actual.
+- Como consecuencia **desaparece la fricción de merge**: `feature_list.json`
+  y `CHANGELOG.md` tienen un solo escritor a la vez, así que no hay
+  conflictos que resolver en `status`, `assignee` ni en el bloque
+  `## [Unreleased]`.
+- El campo `assignee` se conserva como **registro de quién trabajó la
+  feature**, no como mecanismo de coordinación.
 - Cómo cada quien gestiona el avance interno de su feature (notas propias,
   su propio agente, herramientas externas) queda fuera del alcance del
   kit.

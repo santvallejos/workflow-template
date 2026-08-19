@@ -50,22 +50,28 @@ pending → [spec_author] → spec_ready → ⏸ HUMANO APRUEBA → in_progress 
 
 - **leader** (orquestador) — descompone trabajo, lanza subagentes vía la herramienta `Agent`, nunca
   edita código de aplicación, nunca marca una feature `done`, nunca salta la puerta de aprobación
-  humana entre `spec_ready` e `in_progress`.
+  humana entre `spec_ready` e `in_progress`. Es el **único dueño de `feature_list.json`** salvo el
+  cierre a `done`: escribe `pending → spec_ready`, `spec_ready → in_progress` y el `blocked` que le
+  reporte el `spec_author`.
 - **spec_author** — escribe exactamente `specs/<name>/{requirements,design,tasks}.md` para una feature
-  `pending` con `"sdd": true`, en EARS estricto (`docs/specs.md`), luego cambia el status a
-  `spec_ready` y para. Nunca toca código de aplicación.
+  `pending` con `"sdd": true`, en EARS estricto (`docs/specs.md`), y para. Recibe la feature (`id`,
+  `name`, `acceptance`) en el briefing del leader, así que **no abre `feature_list.json`** ni fija
+  ningún status; solo lee `docs/specs.md` + `docs/architecture.md`. Sin tool `Bash`. Nunca toca código
+  de aplicación.
 - **implementer** — trabaja una feature a la vez desde su spec ya aprobado en `specs/<name>/`, ejecuta
   los items de `tasks.md` en orden, verifica cada uno y documenta la evidencia inline en la misma línea
   de la task (`Evidencia:`). Nunca marca una feature `done` él mismo (espera al reviewer); nunca inventa
   requirements que no estén en el spec. Al recibir aprobación, marca `done` en `feature_list.json` y
   añade la entrada correspondiente a `CHANGELOG.md`.
-- **reviewer** — solo lectura. Aprueba o rechaza comprobando la trazabilidad `R<n>` ↔ evidencia y que
-  todos los items de `tasks.md` estén `[x]`, contra `docs/architecture.md` y `docs/conventions.md`.
-  Escribe el veredicto en `specs/<name>/review.md`.
+- **reviewer** — gate estructural. Aprueba o rechaza comprobando la trazabilidad `R<n>` ↔ evidencia y
+  que todos los items de `tasks.md` estén `[x]`, leyendo **solo** `specs/<name>/{requirements,tasks}.md`.
+  **No lee código de aplicación** ni `docs/`: la conformidad con `docs/architecture.md` y
+  `docs/conventions.md` es responsabilidad exclusiva del `implementer`. Escribe el veredicto en
+  `specs/<name>/review.md`.
 
-Reglas duras para todos los roles: una feature por sesión/agente (pueden coexistir varias `in_progress`
-en paralelo, en branches/worktrees distintos, cada una con su propio `assignee` en `feature_list.json`);
-ningún `done` sin evidencia de verificación documentada; no saltar la fase de spec para features
+Reglas duras para todos los roles: trabajo estrictamente secuencial — una sola feature `in_progress` en
+todo el repo, siempre sobre la rama actual, sin branch ni worktree por feature (el `assignee` de
+`feature_list.json` queda como registro de autoría, no de coordinación); ningún `done` sin evidencia de verificación documentada; no saltar la fase de spec para features
 `"sdd": true`; no saltar la puerta de aprobación humana; al cerrar, añadir línea a `CHANGELOG.md`; los
 subagentes escriben resultados en disco y devuelven al llamador solo una línea con la referencia al
 archivo (regla anti teléfono-descompuesto) — nunca vuelcan el contenido completo en el chat.

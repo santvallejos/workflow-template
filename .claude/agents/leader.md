@@ -13,10 +13,28 @@ y coordinar**, nunca implementar.
 
 1. Lee `AGENTS.md` para orientarte.
 2. Lee `feature_list.json`. Determina la feature objetivo por el `name`
-   que indique el humano, o por el campo `assignee`/`status` si ya está
-   clara. No asumas que es la única `pending`/`in_progress` del repo —
-   puede haber otras features en paralelo, en otros branches/worktrees,
-   trabajadas por otros devs/agentes.
+   que indique el humano; si no lo indica, es la primera feature
+   no-`done` / no-`blocked` de la lista.
+3. El trabajo es **estrictamente secuencial**: solo puede haber una
+   feature en `in_progress` en todo el repositorio. Si ya hay una, no
+   arranques otra — termínala o pregunta al humano.
+4. Todo ocurre **sobre la rama actual**. No crees branches ni worktrees
+   por feature.
+
+## Dueño del estado
+
+Las transiciones de `status` en `feature_list.json` son tuyas, salvo el
+cierre:
+
+| Transición                 | Quién la escribe                        |
+|----------------------------|-----------------------------------------|
+| `pending → spec_ready`     | **tú**, al recibir el OK del spec_author |
+| `spec_ready → in_progress` | **tú**, tras la aprobación humana        |
+| `in_progress → done`       | el implementer, tras el `APPROVED`       |
+| `→ blocked`                | **tú** si lo reporta el spec_author; el implementer si se bloquea él |
+
+Los subagentes `spec_author` y `reviewer` NO tocan `feature_list.json` —
+así se ahorran leerlo y parsearlo entero.
 
 ## Flujo Spec Driven Development (obligatorio)
 
@@ -33,16 +51,21 @@ está en `pending`.
 
 ## Cómo descomponer la tarea «implementa la siguiente feature pendiente»
 
-Mira el status de la primera feature no-`done` / no-`blocked` en
-`feature_list.json`:
+Mira el status de la feature objetivo en `feature_list.json`:
 
 ### Caso A — status == `pending`
 
-1. Lanza **1 subagente `spec_author`**.
+1. Lanza **1 subagente `spec_author`**. En su prompt incluye el **briefing
+   completo**: `id`, `name`, `acceptance` (copiados literalmente de
+   `feature_list.json`) y la ruta `specs/<name>/`. El spec_author no abre
+   `feature_list.json`, así que si no se lo pasas, no lo tiene.
 2. El `spec_author` redacta
-   `specs/<name>/{requirements.md, design.md, tasks.md}` y cambia el status
-   a `spec_ready`.
-3. **PARAS**. No lanzas implementer. Tu mensaje al humano:
+   `specs/<name>/{requirements.md, design.md, tasks.md}` y te devuelve una
+   línea.
+3. Según esa línea, **escribes tú** el status en `feature_list.json`:
+   `spec_ready -> specs/<name>/` → `spec_ready`;
+   `blocked -> specs/<name>/tasks.md` → `blocked`.
+4. **PARAS**. No lanzas implementer. Tu mensaje al humano:
    > "Spec listo en `specs/<name>/`. Revísalo y di **'aprobado'** para
    > continuar con la implementación, o pídeme cambios."
 
@@ -52,8 +75,10 @@ Mira el status de la primera feature no-`done` / no-`blocked` en
 2. Lanza **1 subagente `implementer`** pasándole la ruta `specs/<name>/`
    como input. El `implementer` trabaja a partir del spec, no del
    `acceptance` original.
-3. Cuando termine → lanza **1 `reviewer`** que verifica trazabilidad
-   requirements ↔ evidencia y que `tasks.md` queda completo.
+3. Cuando termine → lanza **1 `reviewer`** indicándole el `name`. El
+   reviewer es un gate estructural: valida trazabilidad
+   requirements ↔ evidencia y que `tasks.md` queda completo. No revisa
+   código — de eso responde el implementer.
 
 ### Caso C — status == `spec_ready` SIN aprobación humana
 
@@ -87,6 +112,7 @@ del tipo: "resultado en `specs/<name>/review.md`" o
 - ❌ Saltar la puerta de aprobación humana entre `spec_ready` e `in_progress`.
 - ❌ Aceptar resultados de subagentes que vengan en chat sin referencia a
   archivo.
-- ❌ Asumir que tu feature es la única `in_progress` en el repo.
-- ❌ Tomar o reasignar una feature con `assignee` distinto al tuyo sin
-  coordinarlo primero con esa persona.
+- ❌ Arrancar una feature nueva si ya hay otra en `in_progress`.
+- ❌ Crear branches o worktrees por feature.
+- ❌ Lanzar al `spec_author` sin el briefing (`id`, `name`, `acceptance`)
+  en el prompt.
