@@ -1,33 +1,30 @@
-# Kit de Harness + Spec Driven Development (portable)
+# workflow-template
 
-> Extraído y generalizado a partir de este repositorio (`notes-cli`, un
-> proyecto de ejemplo de Harness Engineering). Este kit contiene la parte
-> reutilizable: orquestación multi-agente y flujo Spec Driven Development.
-> No incluye nada específico de `notes-cli`.
+> Kit portable e independiente del stack: orquestación multi-agente y flujo
+> Spec Driven Development (SDD) para adoptar en cualquier proyecto.
 
 ## Qué NO incluye este kit (a propósito)
 
-El repositorio original añade tres piezas de verificación automática que
-**no se generalizan aquí**:
+Tres piezas de verificación automática quedan fuera porque dependen del
+proyecto o del stack:
 
-| Excluido | En el original | Por qué se deja fuera |
-|---|---|---|
-| `CHECKPOINTS.md` | Rúbrica de 6 secciones (C1-C6) que un revisor recorre para juzgar la "salud" del proyecto | Es una rúbrica hecha a medida de `notes-cli` (asume `src/`, `tests/`, ausencia de dependencias externas...). Cada proyecto necesita la suya, si la quiere. |
-| `init.sh` | Script que verifica el entorno, valida `feature_list.json`/specs y corre los tests antes de cerrar sesión | Asume Python + `unittest`. Un harness genérico no puede asumir un stack. |
-| `tests/` | Carpeta obligatoria, verificada por `init.sh` y por el reviewer | Igual que arriba: asume un framework de test concreto. |
+| Excluido | Por qué se deja fuera |
+|---|---|
+| `CHECKPOINTS.md` (rúbrica de salud del proyecto) | Solo es útil hecha a medida: depende de las carpetas, capas y dependencias reales. Cada proyecto necesita la suya, si la quiere. |
+| `init.sh` (verificación del entorno y tests) | Asume un lenguaje y un runner de tests. Un kit genérico no puede asumir un stack. |
+| `tests/` (carpeta de tests obligatoria) | Igual que arriba: asume un framework de test concreto. |
 
-Lo que sí se conserva — porque no depende del stack — es el **flujo SDD**
+Lo que sí incluye — porque no depende del stack — es el **flujo SDD**
 (requirements → design → tasks → código, con puerta de aprobación humana)
 y la **orquestación multi-agente** (leader / spec_author / implementer /
 reviewer, con estado en disco y sin teléfono descompuesto).
 
-Consecuencia directa de las exclusiones: el reviewer de este kit ya no
-exige "test concreto en `tests/`" para cada `R<n>`; exige **evidencia de
-verificación**, sea lo que sea que eso signifique en tu proyecto (test
-automatizado, comando ejecutado con su output documentado, verificación
-manual reproducible). Y "una feature a la vez" pasa de ser una regla
-forzada por script a ser una disciplina que el `leader` y el `reviewer`
-vigilan a mano.
+Consecuencia directa de las exclusiones: el reviewer no exige un test
+concreto para cada `R<n>`; exige **evidencia de verificación**, sea lo que
+sea que eso signifique en tu proyecto (test automatizado, comando ejecutado
+con su output documentado, verificación manual reproducible). Y "una
+feature a la vez" no la fuerza ningún script: es una disciplina que el
+`leader` y el `reviewer` vigilan a mano.
 
 ## Cómo adoptarlo en un proyecto nuevo
 

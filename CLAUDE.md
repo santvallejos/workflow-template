@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es este repositorio
 
-Esto **no** es una aplicación — es un kit portable (`harness-sdd-template`) que contiene un flujo
-reutilizable de orquestación multi-agente + Spec Driven Development (SDD), extraído y generalizado a
-partir de un proyecto concreto (`notes-cli`). No hay código fuente, sistema de build, linter ni suite de
+Esto **no** es una aplicación — es un kit portable (`workflow-template`) que contiene un flujo
+reutilizable de orquestación multi-agente + Spec Driven Development (SDD), independiente del stack.
+No hay código fuente, sistema de build, linter ni suite de
 tests aquí, y no los habrá — el kit excluye a propósito todo lo específico de stack (no incluye
 `CHECKPOINTS.md`, ni `init.sh`, ni `tests/`), porque eso asume un lenguaje/framework que un proyecto
 destino podría no usar.
